@@ -6,6 +6,7 @@ import { AppConfig } from './config';
 import { HealthController } from './health.controller';
 import { UpstreamModule } from './http/upstream.module';
 import { AuthGuard } from './auth';
+import { rateLimitTracker } from './rate-limit';
 
 @Module({ controllers: [HealthController] })
 export class AppModule {
@@ -16,7 +17,11 @@ export class AppModule {
         UpstreamModule.register(config),
         ...(config.upstreamUrl && config.exampleEnabled ? [ExampleModule] : []),
         ...(config.rateLimit
-          ? [ThrottlerModule.forRoot([{ ttl: 60000, limit: config.rateLimit }])]
+          ? [
+              ThrottlerModule.forRoot([
+                { ttl: 60000, limit: config.rateLimit, getTracker: rateLimitTracker(config) },
+              ]),
+            ]
           : []),
       ],
       providers: [

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 
 const { test } = require('node:test');
 const { createApp } = require('../../dist/infrastructure/app');
-const { readConfig } = require('../../dist/infrastructure/config');
+const { readConfig } = require('../helpers.cjs');
 
 async function startApp(t, env) {
   const app = await createApp(readConfig(env));

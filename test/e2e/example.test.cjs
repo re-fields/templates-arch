@@ -3,7 +3,7 @@ const { createServer } = require('node:http');
 const { once } = require('node:events');
 const { test } = require('node:test');
 const { createApp } = require('../../dist/infrastructure/app');
-const { readConfig } = require('../../dist/infrastructure/config');
+const { readConfig } = require('../helpers.cjs');
 
 async function startApp(t, env) {
   const app = await createApp(readConfig(env));
@@ -95,4 +95,17 @@ test('protects the route with authentication and a per-minute limit', async (t) 
   const next = await fetch(url + '/api/v1/example');
   assert.equal(next.status, 429);
   assert.ok(next.headers.get('retry-after'));
+});
+
+test('limits each API key separately when configured', async (t) => {
+  const url = await startApp(t, {
+    UPSTREAM_URL: 'http://127.0.0.1:1/',
+    RATE_LIMIT_PER_MINUTE: '1',
+    RATE_LIMIT_KEY: 'api-key',
+    LOG_LEVEL: 'silent',
+  });
+  const call = (key) => fetch(url + '/api/v1/example', { headers: { 'x-api-key': key } });
+  assert.notEqual((await call('chave-a')).status, 429);
+  assert.equal((await call('chave-a')).status, 429);
+  assert.notEqual((await call('chave-b')).status, 429);
 });

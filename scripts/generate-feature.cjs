@@ -89,7 +89,7 @@ test('${name} resolves its dependencies',async t=>{
   class TestModule {}
   const app=await NestFactory.createApplicationContext({
     module:TestModule,
-    imports:[UpstreamModule.register(readConfig({LOG_LEVEL:'silent'})),${className}Module]
+    imports:[UpstreamModule.register(readConfig({APP_ENV:'test',AUTH_DISABLED:'true',LOG_LEVEL:'silent'})),${className}Module]
   },{logger:false,abortOnError:false});
   t.after(()=>app.close());
   assert.ok(app.get(${className}Controller) instanceof ${className}Controller);

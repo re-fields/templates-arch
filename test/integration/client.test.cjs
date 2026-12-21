@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
 const { once } = require('node:events');
 const { UpstreamClient } = require('../../dist/infrastructure/http/upstream.client');
-const { readConfig } = require('../../dist/infrastructure/config');
+const { readConfig } = require('../helpers.cjs');
 
 test('rejects calls when the upstream URL is missing', async () => {
   const client = new UpstreamClient(readConfig({}));

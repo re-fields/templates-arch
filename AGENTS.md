@@ -19,7 +19,9 @@ Preserve os contratos existentes de rota, status e payload, salvo quando a taref
 - O provider usa `upstream.request(método, caminho, opções)` e caminhos relativos. Defina a opção `api` para origens nomeadas e use `query` para parâmetros. Documente o erro 503 quando a integração tiver circuito.
 - Use os DTOs com class-validator para entrada e Swagger para saída. A validação global rejeita campos desconhecidos. O filtro HTTP acrescenta código e ID da requisição.
 - Use `Observability.log` para eventos adicionais. O middleware Pino e o cliente HTTP já correlacionam a entrada e a origem. Mantenha tokens, corpos e dados pessoais fora dos logs.
-- Confira a política de autenticação do projeto antes de publicar uma rota. O guard JWT requer emissor, audiência e JWKS. Use `@RequireScopes` para permissões e valide tenant e propriedade do recurso na feature antes de ler o cache. Consulte os [guias técnicos](docs/implementation/README.md).
+- Confira a política de autenticação do projeto antes de publicar uma rota. O guard JWT requer emissor, audiência e JWKS. `AUTH_DISABLED=true` serve só fora de produção. Use `@RequireScopes` para permissões e valide tenant e propriedade do recurso na feature antes de ler o cache. Consulte os [guias técnicos](docs/implementation/README.md).
+- Nunca repasse o token do consumidor para a origem. Quando a origem exigir autenticação, configure as variáveis `<PREFIXO>_TOKEN_URL`, `<PREFIXO>_CLIENT_ID` e `<PREFIXO>_CLIENT_SECRET`; o cliente HTTP obtém e renova o token. Use credenciais sintéticas nos testes.
+- O Swagger é proibido com `APP_ENV=production`. O limite de requisições fica no gateway; mantenha `RATE_LIMIT_PER_MINUTE=0` salvo decisão contrária.
 - Para cache e resiliência, confirme escopo de isolamento, idempotência e latência esperada. Atualize o guia afetado quando um padrão entrar no código.
 
 ## Escrever e revisar testes

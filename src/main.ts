@@ -21,7 +21,8 @@ export async function bootstrap(config = readConfig(process.env), host = '0.0.0.
 }
 
 if (require.main === module)
-  bootstrap().catch(() => {
-    pino().fatal('Falha ao iniciar o BFF. Confira a configuração e a porta.');
+  bootstrap().catch((error: unknown) => {
+    const reason = error instanceof Error ? error.message : String(error);
+    pino().fatal({ reason }, 'Falha ao iniciar o BFF. Confira a configuração e a porta.');
     process.exitCode = 1;
   });

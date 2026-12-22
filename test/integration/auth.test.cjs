@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
 const { once } = require('node:events');
 const { Reflector } = require('@nestjs/core');
-const { AuthGuard, RequireScopes } = require('../../dist/infrastructure/auth');
-const { readConfig } = require('../../dist/infrastructure/config');
+const { AuthGuard, Public, RequireScopes } = require('../../dist/infrastructure/auth');
+const { readConfig } = require('../helpers.cjs');
 const { createApp } = require('../../dist/infrastructure/app');
 
 test('validates signed tokens, issuer, audience, expiration and scopes with local JWKS', async (t) => {
@@ -52,6 +52,19 @@ test('validates signed tokens, issuer, audience, expiration and scopes with loca
   for (const claims of [{ exp: 1 }, { aud: 'wrong' }, { iss: 'wrong' }, { sub: '' }])
     await assert.rejects(check(claims), { name: 'UnauthorizedException' });
   await assert.rejects(check({ scope: 'write' }), { name: 'ForbiddenException' });
+
+  class Controller {}
+  RequireScopes('read', 'write')(Controller);
+  const handler = () => {};
+  Public()(handler);
+  context.getHandler = () => handler;
+  context.getClass = () => Controller;
+  await assert.rejects(check({ scope: 'read' }), { name: 'ForbiddenException' });
+  assert.equal(await check({ scope: 'read write' }), true);
+  RequireScopes('read')(handler);
+  assert.equal(await check({ scope: 'read' }), true);
+  context.getHandler = () => Resource;
+  context.getClass = () => Resource;
   await assert.rejects(new AuthGuard(readConfig({}), new Reflector()).canActivate(context), {
     name: 'ForbiddenException',
   });

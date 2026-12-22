@@ -7,10 +7,16 @@ export async function startTelemetry(config: AppConfig) {
   const { OTLPMetricExporter } = await import('@opentelemetry/exporter-metrics-otlp-http');
   const { PeriodicExportingMetricReader } = await import('@opentelemetry/sdk-metrics');
   const base = config.otlp.href.replace(/\/$/, '');
+  const instrumentations = [];
+  if (config.runtimeMetrics) {
+    const { RuntimeNodeInstrumentation } = await import('@opentelemetry/instrumentation-runtime-node');
+    instrumentations.push(new RuntimeNodeInstrumentation());
+  }
   const sdk = new NodeSDK({
     serviceName: config.serviceName,
     autoDetectResources: false,
     logRecordProcessors: [],
+    instrumentations,
     traceExporter: new OTLPTraceExporter({ url: base + '/v1/traces', timeoutMillis: 3000 }),
     metricReaders: [
       new PeriodicExportingMetricReader({

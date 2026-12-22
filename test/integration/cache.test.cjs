@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { Redis } = require('ioredis');
 const { ReadCache } = require('../../dist/infrastructure/cache');
-const { readConfig } = require('../../dist/infrastructure/config');
+const { readConfig } = require('../helpers.cjs');
 const { Observability } = require('../../dist/infrastructure/observability');
 
 test('isolates cache entries, invalidates and degrades on Redis failures', async (t) => {
@@ -42,6 +42,10 @@ test('isolates cache entries, invalidates and degrades on Redis failures', async
     throw Error('offline');
   });
   assert.equal(await read(), 6);
+  t.mock.method(Redis.prototype, 'del', async () => {
+    throw Error('offline');
+  });
+  await assert.rejects(cache.invalidate(scope), /offline/);
   const disabled = new ReadCache(readConfig({}), log);
   assert.equal(await disabled.read(scope, 30, load, valid), 7);
 });
